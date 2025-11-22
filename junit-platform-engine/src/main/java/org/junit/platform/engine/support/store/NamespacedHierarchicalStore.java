@@ -244,7 +244,8 @@ public final class NamespacedHierarchicalStore<N> implements AutoCloseable {
 		StoredValue storedValue = getStoredValue(compositeKey);
 		var result = StoredValue.evaluateIfNotNull(storedValue);
 		if (result == null) {
-			StoredValue newStoredValue = this.storedValues.compute(compositeKey, (__, oldStoredValue) -> {
+			StoredValue newStoredValue = this.storedValues.computeIfAbsent(compositeKey, (__) -> {
+				StoredValue oldStoredValue = newStoredValue(() -> defaultCreator.apply(key));
 				if (StoredValue.evaluateIfNotNull(oldStoredValue) == null) {
 					rejectIfClosed();
 					var computedValue = Preconditions.notNull(defaultCreator.apply(key),
